@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FUNGIFARM — Presentación del Proyecto</title>
+  <style>
+    :root {
+      --green: #3fb950;
+      --blue:  #58a6ff;
+      --red:   #ff7b72;
+      --amber: #d29922;
+      --bg:    #0d1117;
+      --card:  #161b22;
+      --border:#30363d;
+      --muted: #8b949e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: #e6edf3;
+      overflow-x: hidden;
+    }
+
+    /* ========== SCROLLBAR ========== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+
+    /* ========== SLIDES ========== */
+    .slide {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ========== PARTÍCULAS FONDO ========== */
+    #particles-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ========== NAVEGACION ========== */
+    nav {
+      position: fixed;
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    nav button {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+      padding: 0;
+    }
+    nav button.active {
+      background: var(--green);
+      border-color: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    nav button:hover { border-color: var(--green); }
+
+    /* ========== SLIDE 1 — HERO ========== */
+    #slide-1 {
+      background: radial-gradient(ellipse at center, #0d2818 0%, #0d1117 70%);
+    }
+    .hero-logo {
+      font-size: clamp(3rem, 10vw, 7rem);
+      font-weight: 900;
+      letter-spacing: 6px;
+      line-height: 1;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-logo .f1 { color: var(--blue); }
+    .hero-logo .f2 { color: var(--green); }
+    .hero-sub {
+      font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+      color: var(--muted);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-top: 12px;
+      text-align: center;
+      z-index: 1;
+    }
+    .hero-badge {
+      margin-top: 32px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 1;
+    }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+    .chip.g { border-color: var(--green); color: var(--green); }
+    .chip.b { border-color: var(--blue);  color: var(--blue); }
+    .chip.r { border-color: var(--red);   color: var(--red); }
+    .mushroom-anim {
+      font-size: clamp(4rem, 12vw, 8rem);
+      animation: float 3s ease-in-out infinite;
+      margin-bottom: 16px;
+      z-index: 1;
+      filter: drop-shadow(0 0 20px #3fb95055);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-14px); }
+    }
+    .scroll-hint {
+      position: absolute;
+      bottom: 28px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      animation: bounce 2s infinite;
+      z-index: 1;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      50%       { transform: translateY(6px); opacity: 0.5; }
+    }
+
+    /* ========== SLIDE GENÉRICO ========== */
+    .slide-title {
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+      z-index: 1;
+    }
+    .slide-title .accent { color: var(--green); }
+    .slide-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 36px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      z-index: 1;
+    }
+
+    /* ========== SLIDE 2 — PROBLEMA/OBJETIVO ========== */
+    #slide-2 { background: radial-gradient(ellipse at 80% 20%, #1a1a0022 0%, var(--bg) 70%); }
+    .obj-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 900px;
+      z-index: 1;
+    }
+    .obj-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      transition: transform 0.3s, border-color 0.3s;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    .obj-card.visible {
+      animation: slideUp 0.6s forwards;
+    }
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .obj-card:hover { transform: translateY(-4px); border-color: var(--green); }
+    .obj-ico { font-size: 2.5rem; margin-bottom: 12px; }
+    .obj-title { font-size: 0.95rem; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+    .obj-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+
+    /* ========== SLIDE 3 — HARDWARE ========== */
+    #slide-3 { background: radial-gradient(ellipse at 20% 80%, #0d1b2a33, var(--bg) 70%); }
+    .hw-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+      max-width: 860px;
+      z-index: 1;
+    }
+    @media (max-width: 600px) { .hw-layout { grid-template-columns: 1fr; } }
+    .hw-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .hw-block-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hw-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #21262d;
+      font-size: 0.8rem;
+    }
+    .hw-item:last-child { border-bottom: none; }
+    .hw-ico { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .hw-name { font-weight: 600; color: #e6edf3; }
+    .hw-desc { color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
+    .tag {
+      display: inline-block;
+      font-size: 0.6rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .tag-i2c  { background: #0d1b2a; color: var(--blue);  border: 1px solid var(--blue); }
+    .tag-adc  { background: #2d1f00; color: var(--amber); border: 1px solid var(--amber); }
+    .tag-pwm  { background: #0d2818; color: var(--green); border: 1px solid var(--green); }
+    .tag-12v  { background: #2d0f0f; color: var(--red);   border: 1px solid var(--red); }
+
+    /* ========== SLIDE 4 — ARQUITECTURA ========== */
+    #slide-4 { background: radial-gradient(ellipse at 50% 50%, #0d18221a, var(--bg) 70%); }
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+      z-index: 1;
+      max-width: 860px;
+      width: 100%;
+    }
+    .arch-node {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      min-width: 110px;
+      position: relative;
+    }
+    .arch-node .n-ico { font-size: 2rem; margin-bottom: 6px; }
+    .arch-node .n-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+    .arch-node .n-sub { font-size: 0.62rem; color: var(--muted); margin-top: 3px; }
+    .arch-arrow {
+      color: var(--green);
+      font-size: 1.4rem;
+      margin: 0 4px;
+      animation: pulse-arrow 2s infinite;
+    }
+    @keyframes pulse-arrow {
+      0%, 100% { opacity: 0.4; }
+      50%       { opacity: 1; }
+    }
+    .arch-node.hl { border-color: var(--green); box-shadow: 0 0 20px #3fb95022; }
+    .arch-labels {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 24px;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+    .arch-label-item {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .arch-label-item::before {
+      content: '';
+      display: inline-block;
+      width: 10px; height: 2px;
+      background: var(--green);
+    }
+
+    /* ========== SLIDE 5 — SENSORES EN VIVO ========== */
+    #slide-5 { background: radial-gradient(ellipse at 30% 70%, #0d28181a, var(--bg) 70%); }
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      width: 100%;
+      max-width: 640px;
+      z-index: 1;
+    }
+    .live-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .live-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.8s ease;
+    }
+    .live-card.updated::after { transform: scaleX(1); }
+    .lc-icon { position: absolute; top: 12px; right: 12px; font-size: 1.6rem; opacity: 0.15; }
+    .lc-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 6px; }
+    .lc-val { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+    .lc-unit { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+    .lc-bar { margin-top: 10px; height: 3px; background: #21262d; border-radius: 2px; }
+    .lc-fill { height: 3px; border-radius: 2px; transition: width 0.7s ease; }
+    .c-temp { color: var(--red); }
+    .c-hum  { color: var(--blue); }
+    .c-co2  { color: var(--amber); }
+    .c-sust { color: var(--green); }
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      z-index: 1;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse-dot 1.5s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 0 #3fb95066; }
+      50%       { box-shadow: 0 0 0 6px #3fb95000; }
+    }
+
+    /* ========== SLIDE 6 — CONTROL ========== */
+    #slide-6 { background: radial-gradient(ellipse at 70% 30%, #2d0f0f11, var(--bg) 70%); }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      width: 100%;
+      max-width: 500px;
+      z-index: 1;
+      margin-bottom: 20px;
+    }
+    .ctrl-btn {
+      background: #21262d;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .ctrl-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, var(--green) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .ctrl-btn.on::before { opacity: 0.07; }
+    .ctrl-btn.on { background: #0d2818; border-color: var(--green); }
+    .ctrl-btn:hover { border-color: #58a6ff44; transform: translateY(-2px); }
+    .ctrl-ico { font-size: 2rem; margin-bottom: 6px; position: relative; z-index: 1; }
+    .ctrl-name { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); position: relative; z-index: 1; }
+    .ctrl-status { font-size: 0.85rem; font-weight: 700; margin-top: 4px; position: relative; z-index: 1; }
+    .ctrl-status.on-txt { color: var(--green); }
+    .ctrl-status.off-txt { color: var(--muted); }
+    .ctrl-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      z-index: 1;
+      max-width: 480px;
+    }
+
+    /* ========== SLIDE 7 — FASES ========== */
+    #slide-7 { background: radial-gradient(ellipse at 50% 100%, #1a1a0015, var(--bg) 70%); }
+    .fase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 800px;
+      width: 100%;
+      z-index: 1;
+    }
+    @media (max-width: 600px) { .fase-grid { grid-template-columns: 1fr; } }
+    .fase-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 18px;
+    }
+    .fase-card.active-fase { border-color: var(--green); }
+    .fase-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .fase-name { font-size: 1rem; font-weight: 700; }
+    .fase-badge-sm {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .badge-active { background: #0d2818; color: var(--green); border: 1px solid var(--green); }
+    .badge-done   { background: #21262d; color: var(--muted); }
+    .param-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #21262d;
+      font-size: 0.78rem;
+    }
+    .param-row:last-child { border-bottom: none; }
+    .param-key { color: var(--muted); }
+    .param-val { font-weight: 600; }
+    .param-val.red   { color: var(--red); }
+    .param-val.blue  { color: var(--blue); }
+    .param-val.amber { color: var(--amber); }
+    .param-val.green { color: var(--green); }
+
+    /* ========== SLIDE 8 — STACK TECNOLÓGICO ========== */
+    #slide-8 { background: radial-gradient(ellipse at 30% 30%, #0d1b2a22, var(--bg) 70%); }
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      max-width: 860px;
+      width: 100%;
+      z-index: 1;
+    }
+    .stack-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .stack-card:hover { border-color: var(--blue); transform: translateY(-3px); }
+    .stack-ico { font-size: 2rem; margin-bottom: 8px; }
+    .stack-name { font-size: 0.82rem; font-weight: 700; color: #e6edf3; }
+    .stack-role { font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
+
+    /* ========== SLIDE 9 — STATS ========== */
+    #slide-9 { background: radial-gradient(ellipse at 60% 40%, #0d28181a, var(--bg) 70%); }
+    .stats-row {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 1;
+      margin-bottom: 28px;
+    }
+    .stat-block {
+      text-align: center;
+      padding: 20px 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      min-width: 130px;
+    }
+    .stat-num {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+    .stat-label { font-size: 0.7rem; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .progress-section {
+      width: 100%;
+      max-width: 520px;
+      z-index: 1;
+    }
+    .prog-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .prog-label { font-size: 0.75rem; color: var(--muted); min-width: 90px; }
+    .prog-track { flex: 1; height: 6px; background: #21262d; border-radius: 3px; overflow: hidden; }
+    .prog-bar {
+      height: 6px;
+      border-radius: 3px;
+      width: 0;
+      transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .prog-pct { font-size: 0.72rem; font-weight: 600; min-width: 36px; text-align: right; }
+
+    /* ========== SLIDE 10 — CIERRE ========== */
+    #slide-10 {
+      background: radial-gradient(ellipse at center, #0d2818 0%, #0d1117 70%);
+    }
+    .close-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 1;
+      margin-top: 28px;
+    }
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 10px 22px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.25s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .close-btn:hover { background: var(--green); color: #0d1117; }
+    .close-btn.primary { background: var(--green); color: #0d1117; }
+    .close-btn.primary:hover { background: #3fb950cc; }
+    .version-note {
+      margin-top: 20px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: center;
+      z-index: 1;
+    }
+
+    /* ========== UTIL ========== */
+    .z1 { position: relative; z-index: 1; }
+    .divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--green), transparent);
+      margin: 0 auto 20px;
+      border-radius: 2px;
+    }
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.7s, transform 0.7s; }
+    .fade-in.visible { opacity: 1; transform: none; }
+
+    /* ========== COUNTER ANIMATION ========== */
+    @keyframes countUp { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<!-- Partículas de fondo -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- Navegación puntos -->
+<nav id="nav-dots"></nav>
+
+<!-- ======= SLIDE 1 — HERO ======= -->
+<section class="slide" id="slide-1">
+  <div class="mushroom-anim z1">🍄</div>
+  <div class="hero-logo z1"><span class="f1">FUNGI</span><span class="f2">FARM</span></div>
+  <div class="hero-sub z1">Cultivo inteligente de hongos</div>
+  <div class="hero-badge">
+    <span class="chip g">ESP32 + Firebase</span>
+    <span class="chip b">MQTT TLS 1.3</span>
+    <span class="chip r">Pleurotus eryngii</span>
+    <span class="chip">Guadalupe Victoria, Dgo</span>
+  </div>
+  <div class="scroll-hint z1">↓ desplaza para explorar</div>
+</section>
+
+<!-- ======= SLIDE 2 — OBJETIVO ======= -->
+<section class="slide" id="slide-2">
+  <div class="slide-subtitle fade-in">El proyecto</div>
+  <div class="slide-title fade-in">¿Por qué <span class="accent">automatizar</span> el cultivo?</div>
+  <div class="divider fade-in"></div>
+  <div class="obj-grid">
+    <div class="obj-card">
+      <div class="obj-ico">🌡</div>
+      <div class="obj-title">Control de clima</div>
+      <div class="obj-desc">La Seta Rey requiere 16-18 °C y 80-90 % de humedad. Mantenerlos manualmente es imposible 24/7.</div>
+    </div>
+    <div class="obj-card">
+      <div class="obj-ico">🌫</div>
+      <div class="obj-title">Gestión de CO₂</div>
+      <div class="obj-desc">El CO₂ >1500 ppm deforma el hongo. La ventilación automática lo regula en tiempo real.</div>
+    </div>
+    <div class="obj-card">
+      <div class="obj-ico">📱</div>
+      <div class="obj-title">Control remoto</div>
+      <div class="obj-desc">App Android + dashboard web. Actuadores controlables desde cualquier lugar vía Firebase.</div>
+    </div>
+    <div class="obj-card">
+      <div class="obj-ico">📊</div>
+      <div class="obj-title">Datos históricos</div>
+      <div class="obj-desc">Registro continuo de sensores para optimizar cada lote y detectar problemas antes de que ocurran.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= SLIDE 3 — HARDWARE ======= -->
+<section class="slide" id="slide-3">
+  <div class="slide-subtitle fade-in">Electrónica</div>
+  <div class="slide-title fade-in"><span class="accent">Hardware</span> del sistema</div>
+  <div class="divider fade-in"></div>
+  <div class="hw-layout">
+    <div class="hw-block fade-in">
+      <div class="hw-block-title">🧠 Cerebro</div>
+      <div class="hw-item">
+        <div class="hw-ico">🔵</div>
+        <div>
+          <div class="hw-name">TTGO T-Display V1.1</div>
+          <div class="hw-desc">ESP32-D0WDQ6 · 16 MB flash · pantalla IPS ST7789V 1.14" · MAC 78:e3:6d:11:c2:c8</div>
+        </div>
+      </div>
+      <div class="hw-block-title" style="margin-top:14px">📡 Sensores</div>
+      <div class="hw-item">
+        <div class="hw-ico">🌡</div>
+        <div>
+          <div class="hw-name">AHT10 <span class="tag tag-i2c">I2C</span></div>
+          <div class="hw-desc">Temperatura + humedad ambiental</div>
+        </div>
+      </div>
+      <div class="hw-item">
+        <div class="hw-ico">🌫</div>
+        <div>
+          <div class="hw-name">MQ-135 <span class="tag tag-adc">ADC</span></div>
+          <div class="hw-desc">Concentración CO₂ (ppm)</div>
+        </div>
+      </div>
+      <div class="hw-item">
+        <div class="hw-ico">💧</div>
+        <div>
+          <div class="hw-name">FC-28 <span class="tag tag-adc">ADC</span></div>
+          <div class="hw-desc">Humedad del sustrato de aserrín</div>
+        </div>
+      </div>
+      <div class="hw-item">
+        <div class="hw-ico">📏</div>
+        <div>
+          <div class="hw-name">HC-SR04 + SG90 <span class="tag tag-pwm">PWM</span></div>
+          <div class="hw-desc">Ultrasonido en servo: mide crecimiento del hongo y nivel de agua</div>
+        </div>
+      </div>
+    </div>
+    <div class="hw-block fade-in">
+      <div class="hw-block-title">⚡ Actuadores</div>
+      <div class="hw-item">
+        <div class="hw-ico">🔥</div>
+        <div>
+          <div class="hw-name">Resistencia calentadora <span class="tag tag-12v">12V</span></div>
+          <div class="hw-desc">Inmersión — genera vapor para humidificar</div>
+        </div>
+      </div>
+      <div class="hw-item">
+        <div class="hw-ico">🚿</div>
+        <div>
+          <div class="hw-name">Válvula solenoide 3/4" <span class="tag tag-12v">12V</span></div>
+          <div class="hw-desc">Controla flujo al aspersor riego</div>
+        </div>
+      </div>
+      <div class="hw-item">
+        <div class="hw-ico">🌀</div>
+        <div>
+          <div class="hw-name">Ventilador PC grande <span class="tag tag-12v">12V</span></div>
+          <div class="hw-desc">Extracción de aire — reduce CO₂ y temperatura</div>
+        </div>
+      </div>
+      <div class="hw-item">
+        <div class="hw-ico">💨</div>
+        <div>
+          <div class="hw-name">Ventilador PC pequeño <span class="tag tag-12v">12V</span></div>
+          <div class="hw-desc">Circulación interna de aire</div>
+        </div>
+      </div>
+      <div class="hw-block-title" style="margin-top:14px">🏗 Estructura</div>
+      <div class="hw-item">
+        <div class="hw-ico">🧱</div>
+        <div>
+          <div class="hw-name">Cámara de cultivo</div>
+          <div class="hw-desc">Perfiles de aluminio + acrílico · botellas PET con aserrín</div>
+        </div>
+      </div>
+      <div class="hw-item">
+        <div class="hw-ico">🖨</div>
+        <div>
+          <div class="hw-name">Carcasas PLA</div>
+          <div class="hw-desc">Impresoras 3D — soportes y carcasas personalizadas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= SLIDE 4 — ARQUITECTURA ======= -->
+<section class="slide" id="slide-4">
+  <div class="slide-subtitle fade-in">Sistema</div>
+  <div class="slide-title fade-in">Flujo de <span class="accent">datos</span></div>
+  <div class="divider fade-in"></div>
+  <div class="arch-flow fade-in">
+    <div class="arch-node">
+      <div class="n-ico">📡</div>
+      <div class="n-label">Sensores</div>
+      <div class="n-sub">AHT10 · MQ-135<br>FC-28 · HC-SR04</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node hl">
+      <div class="n-ico">🔵</div>
+      <div class="n-label">ESP32</div>
+      <div class="n-sub">TTGO T-Display<br>COM3 · WiFi</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="n-ico">🔐</div>
+      <div class="n-label">MQTTS</div>
+      <div class="n-sub">TLS 1.3<br>Puerto 8883</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="n-ico">🔥</div>
+      <div class="n-label">Firebase</div>
+      <div class="n-sub">Realtime DB<br>Auth cifrado</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="n-ico">📊</div>
+      <div class="n-label">Dashboard</div>
+      <div class="n-sub">Web + App<br>Android</div>
+    </div>
+  </div>
+  <div class="arch-labels fade-in">
+    <div class="arch-label-item">Lectura cada 5 s</div>
+    <div class="arch-label-item">AES-256-GCM cifrado</div>
+    <div class="arch-label-item">Control bidireccional</div>
+    <div class="arch-label-item">Alertas en tiempo real</div>
+  </div>
+</section>
+
+<!-- ======= SLIDE 5 — SENSORES EN VIVO ======= -->
+<section class="slide" id="slide-5">
+  <div class="slide-subtitle fade-in">Monitoreo</div>
+  <div class="slide-title fade-in">Sensores en <span class="accent">tiempo real</span></div>
+  <div class="divider fade-in"></div>
+  <div class="live-grid fade-in">
+    <div class="live-card c-temp" style="--c:var(--red)">
+      <div class="lc-icon">🌡</div>
+      <div class="lc-label">Temperatura</div>
+      <div class="lc-val c-temp" id="lv-temp">--</div>
+      <div class="lc-unit">°C · interior cámara</div>
+      <div class="lc-bar"><div class="lc-fill" id="lb-temp" style="background:var(--red);width:0%"></div></div>
+    </div>
+    <div class="live-card c-hum">
+      <div class="lc-icon">💧</div>
+      <div class="lc-label">Humedad aire</div>
+      <div class="lc-val c-hum" id="lv-hum">--</div>
+      <div class="lc-unit">% · objetivo 80-90%</div>
+      <div class="lc-bar"><div class="lc-fill" id="lb-hum" style="background:var(--blue);width:0%"></div></div>
+    </div>
+    <div class="live-card c-co2">
+      <div class="lc-icon">🌫</div>
+      <div class="lc-label">CO₂</div>
+      <div class="lc-val c-co2" id="lv-co2">--</div>
+      <div class="lc-unit">ppm · límite 1500 ppm</div>
+      <div class="lc-bar"><div class="lc-fill" id="lb-co2" style="background:var(--amber);width:0%"></div></div>
+    </div>
+    <div class="live-card c-sust">
+      <div class="lc-icon">🍄</div>
+      <div class="lc-label">Humedad sustrato</div>
+      <div class="lc-val c-sust" id="lv-sust">--</div>
+      <div class="lc-unit">% · aserrín botellas PET</div>
+      <div class="lc-bar"><div class="lc-fill" id="lb-sust" style="background:var(--green);width:0%"></div></div>
+    </div>
+  </div>
+  <div class="live-status">
+    <div class="pulse-dot"></div>
+    <span>Datos simulados · ESP32 actualiza cada 5 s</span>
+    <span id="live-ts" style="margin-left:8px;opacity:0.5"></span>
+  </div>
+</section>
+
+<!-- ======= SLIDE 6 — CONTROL ======= -->
+<section class="slide" id="slide-6">
+  <div class="slide-subtitle fade-in">Automatización</div>
+  <div class="slide-title fade-in">Control de <span class="accent">actuadores</span></div>
+  <div class="divider fade-in"></div>
+  <div class="ctrl-grid fade-in">
+    <div class="ctrl-btn" id="pb-valvula">
+      <div class="ctrl-ico">🚿</div>
+      <div class="ctrl-name">Válvula</div>
+      <div class="ctrl-status off-txt" id="ps-valvula">OFF</div>
+    </div>
+    <div class="ctrl-btn" id="pb-ventg">
+      <div class="ctrl-ico">🌀</div>
+      <div class="ctrl-name">Vent. Grande</div>
+      <div class="ctrl-status off-txt" id="ps-ventg">OFF</div>
+    </div>
+    <div class="ctrl-btn" id="pb-ventp">
+      <div class="ctrl-ico">💨</div>
+      <div class="ctrl-name">Vent. Pequeño</div>
+      <div class="ctrl-status off-txt" id="ps-ventp">OFF</div>
+    </div>
+    <div class="ctrl-btn" id="pb-resist">
+      <div class="ctrl-ico">🔥</div>
+      <div class="ctrl-name">Resistencia</div>
+      <div class="ctrl-status off-txt" id="ps-resist">OFF</div>
+    </div>
+  </div>
+  <div class="ctrl-note fade-in">
+    El ESP32 controla los actuadores de forma autónoma según los valores de los sensores.<br>
+    El dashboard web y la app Android permiten sobrescribir en modo manual vía Firebase.
+  </div>
+</section>
+
+<!-- ======= SLIDE 7 — FASES DEL CULTIVO ======= -->
+<section class="slide" id="slide-7">
+  <div class="slide-subtitle fade-in">Biología</div>
+  <div class="slide-title fade-in">Fases del <span class="accent">cultivo</span></div>
+  <div class="divider fade-in"></div>
+  <div class="fase-grid fade-in">
+    <div class="fase-card">
+      <div class="fase-header">
+        <div class="fase-name">🌱 Incubación</div>
+        <div class="fase-badge-sm badge-done">Completada</div>
+      </div>
+      <div class="param-row"><span class="param-key">Temperatura</span><span class="param-val red">24 – 25 °C</span></div>
+      <div class="param-row"><span class="param-key">Humedad</span><span class="param-val blue">80 – 90 %</span></div>
+      <div class="param-row"><span class="param-key">CO₂</span><span class="param-val amber">>5000 ppm</span></div>
+      <div class="param-row"><span class="param-key">Ventilación</span><span class="param-val">Inactiva</span></div>
+      <div class="param-row"><span class="param-key">Luz</span><span class="param-val">Oscuridad</span></div>
+      <div class="param-row"><span class="param-key">Duración</span><span class="param-val">~7 días</span></div>
+    </div>
+    <div class="fase-card active-fase">
+      <div class="fase-header">
+        <div class="fase-name">🍄 Fructificación</div>
+        <div class="fase-badge-sm badge-active">En curso</div>
+      </div>
+      <div class="param-row"><span class="param-key">Temperatura</span><span class="param-val red">16 – 18 °C</span></div>
+      <div class="param-row"><span class="param-key">Humedad</span><span class="param-val blue">80 – 90 %</span></div>
+      <div class="param-row"><span class="param-key">CO₂</span><span class="param-val green"><1500 ppm</span></div>
+      <div class="param-row"><span class="param-key">Ventilación</span><span class="param-val green">Activa</span></div>
+      <div class="param-row"><span class="param-key">Luz</span><span class="param-val">12 h/día</span></div>
+      <div class="param-row"><span class="param-key">Duración</span><span class="param-val">~21 días</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= SLIDE 8 — STACK TECNOLÓGICO ======= -->
+<section class="slide" id="slide-8">
+  <div class="slide-subtitle fade-in">Tecnología</div>
+  <div class="slide-title fade-in">Stack <span class="accent">tecnológico</span></div>
+  <div class="divider fade-in"></div>
+  <div class="stack-grid fade-in">
+    <div class="stack-card">
+      <div class="stack-ico">🔵</div>
+      <div class="stack-name">ESP32</div>
+      <div class="stack-role">Microcontrolador WiFi/BT</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-ico">🔐</div>
+      <div class="stack-name">MQTTS</div>
+      <div class="stack-role">Mensajería TLS 1.3 · AES-256</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-ico">🔥</div>
+      <div class="stack-name">Firebase</div>
+      <div class="stack-role">Realtime DB + Auth</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-ico">🌐</div>
+      <div class="stack-name">Dashboard Web</div>
+      <div class="stack-role">HTML · CSS · JS vanilla</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-ico">📱</div>
+      <div class="stack-name">App Android</div>
+      <div class="stack-role">Control remoto nativo</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-ico">🖨</div>
+      <div class="stack-name">PLA 3D</div>
+      <div class="stack-role">Carcasas y soportes custom</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= SLIDE 9 — STATS / LOTE ======= -->
+<section class="slide" id="slide-9">
+  <div class="slide-subtitle fade-in">Progreso</div>
+  <div class="slide-title fade-in">Lote <span class="accent">#2</span> — Seta Rey</div>
+  <div class="divider fade-in"></div>
+  <div class="stats-row fade-in">
+    <div class="stat-block">
+      <div class="stat-num" style="color:var(--green)" id="st-dias">0</div>
+      <div class="stat-label">días en cultivo</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num" style="color:var(--blue)">28</div>
+      <div class="stat-label">días estimados</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num" style="color:var(--amber)" id="st-pct">0%</div>
+      <div class="stat-label">progreso total</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num" style="color:var(--red)">2</div>
+      <div class="stat-label">lotes registrados</div>
+    </div>
+  </div>
+  <div class="progress-section fade-in">
+    <div class="prog-row">
+      <div class="prog-label">Temperatura</div>
+      <div class="prog-track"><div class="prog-bar" id="pg-temp" style="background:var(--red)"></div></div>
+      <div class="prog-pct c-temp" id="pp-temp">–</div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label">Humedad aire</div>
+      <div class="prog-track"><div class="prog-bar" id="pg-hum" style="background:var(--blue)"></div></div>
+      <div class="prog-pct c-hum" id="pp-hum">–</div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label">Humedad sustrato</div>
+      <div class="prog-track"><div class="prog-bar" id="pg-sust" style="background:var(--green)"></div></div>
+      <div class="prog-pct c-sust" id="pp-sust">–</div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label">CO₂</div>
+      <div class="prog-track"><div class="prog-bar" id="pg-co2" style="background:var(--amber)"></div></div>
+      <div class="prog-pct c-co2" id="pp-co2">–</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= SLIDE 10 — CIERRE ======= -->
+<section class="slide" id="slide-10">
+  <div class="mushroom-anim z1" style="animation-delay:0.5s">🍄</div>
+  <div class="slide-title z1" style="font-size:clamp(1.8rem,5vw,3rem)">FUNGI<span style="color:var(--green)">FARM</span></div>
+  <div class="hero-sub z1">Cultivo inteligente · Automatización completa</div>
+  <div class="close-links">
+    <a href="dashboard.html" class="close-btn primary">Abrir Dashboard</a>
+    <span class="close-btn" onclick="scrollToSlide(0)">↑ Inicio</span>
+  </div>
+  <div class="version-note z1">
+    v2.0 · ESP32 TTGO T-Display · Firebase RTDB · MQTTS TLS 1.3<br>
+    Guadalupe Victoria, Durango, México
+  </div>
+</section>
+
+<script>
+// ========== PARTÍCULAS ==========
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+for (let i = 0; i < 60; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.8 + 0.4,
+    dx: (Math.random() - 0.5) * 0.3,
+    dy: (Math.random() - 0.5) * 0.3,
+    alpha: Math.random() * 0.5 + 0.1,
+    color: Math.random() > 0.5 ? '#3fb950' : '#58a6ff'
+  });
+}
+
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const p of particles) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+    p.x += p.dx;
+    p.y += p.dy;
+    if (p.x < 0 || p.x > canvas.width)  p.dx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+// ========== SLIDES + NAVEGACIÓN ==========
+const slides = Array.from(document.querySelectorAll('.slide'));
+const navEl  = document.getElementById('nav-dots');
+let current  = 0;
+
+slides.forEach((_, i) => {
+  const btn = document.createElement('button');
+  btn.title = 'Slide ' + (i + 1);
+  btn.onclick = () => scrollToSlide(i);
+  navEl.appendChild(btn);
+});
+
+function scrollToSlide(i) {
+  slides[i].scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateNav() {
+  const btns = navEl.querySelectorAll('button');
+  btns.forEach((b, i) => b.classList.toggle('active', i === current));
+}
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      current = slides.indexOf(e.target);
+      updateNav();
+      // Animaciones al entrar
+      e.target.querySelectorAll('.fade-in, .obj-card, .hw-block').forEach((el, i) => {
+        setTimeout(() => {
+          el.classList.add('visible');
+          if (el.classList.contains('obj-card')) {
+            el.style.animationDelay = (i * 0.1) + 's';
+          }
+        }, i * 80);
+      });
+    }
+  });
+}, { threshold: 0.4 });
+
+slides.forEach(s => io.observe(s));
+updateNav();
+
+// ========== SIMULACIÓN DE SENSORES ==========
+let simTemp = 18.0, simHum = 84.0, simCO2 = 1100, simSust = 72;
+const actState = { valvula: false, ventg: false, ventp: true, resist: false };
+
+function vary(v, min, max, step) {
+  v += (Math.random() - 0.5) * step;
+  return Math.min(max, Math.max(min, parseFloat(v.toFixed(1))));
+}
+
+function updateSensors() {
+  simTemp = vary(simTemp, 16, 22, 0.4);
+  simHum  = vary(simHum,  78, 92, 1.5);
+  simCO2  = Math.round(vary(simCO2, 700, 2200, 70));
+  simSust = Math.round(vary(simSust, 45, 90, 2));
+
+  // Slide 5 — valores
+  document.getElementById('lv-temp').textContent = simTemp.toFixed(1);
+  document.getElementById('lv-hum').textContent  = simHum.toFixed(1);
+  document.getElementById('lv-co2').textContent  = simCO2;
+  document.getElementById('lv-sust').textContent = simSust;
+  document.getElementById('lb-temp').style.width = ((simTemp - 10) / 30 * 100) + '%';
+  document.getElementById('lb-hum').style.width  = simHum + '%';
+  document.getElementById('lb-co2').style.width  = Math.min(100, simCO2 / 2200 * 100) + '%';
+  document.getElementById('lb-sust').style.width = simSust + '%';
+
+  const ts = new Date().toLocaleTimeString('es');
+  document.getElementById('live-ts').textContent = ts;
+
+  // Slide 6 — actuadores auto
+  actState.resist  = simTemp < 16.0;
+  actState.valvula = simHum  < 80.0;
+  actState.ventg   = simCO2  > 1500;
+  actState.ventp   = actState.ventg;
+
+  const map = [
+    ['pb-valvula', 'ps-valvula', actState.valvula],
+    ['pb-ventg',   'ps-ventg',   actState.ventg],
+    ['pb-ventp',   'ps-ventp',   actState.ventp],
+    ['pb-resist',  'ps-resist',  actState.resist],
+  ];
+  map.forEach(([btnId, stId, on]) => {
+    const btn = document.getElementById(btnId);
+    const st  = document.getElementById(stId);
+    if (!btn || !st) return;
+    btn.className = 'ctrl-btn' + (on ? ' on' : '');
+    st.className  = 'ctrl-status ' + (on ? 'on-txt' : 'off-txt');
+    st.textContent = on ? 'ON' : 'OFF';
+  });
+
+  // Slide 9 — barras de progreso
+  document.getElementById('pg-temp').style.width = ((simTemp - 10) / 30 * 100) + '%';
+  document.getElementById('pg-hum').style.width  = simHum + '%';
+  document.getElementById('pg-sust').style.width = simSust + '%';
+  document.getElementById('pg-co2').style.width  = Math.min(100, simCO2 / 2200 * 100) + '%';
+  document.getElementById('pp-temp').textContent = simTemp.toFixed(1) + '°C';
+  document.getElementById('pp-hum').textContent  = simHum.toFixed(0) + '%';
+  document.getElementById('pp-sust').textContent = simSust + '%';
+  document.getElementById('pp-co2').textContent  = simCO2 + ' ppm';
+}
+
+// Slide 9 — días transcurridos con contador animado
+const INICIO = new Date('2026-05-26');
+function updateLote() {
+  const dias = Math.floor((new Date() - INICIO) / 86400000);
+  const pct  = Math.min(100, Math.round(dias / 28 * 100));
+  document.getElementById('st-dias').textContent = dias;
+  document.getElementById('st-pct').textContent  = pct + '%';
+}
+
+// Contador animado para slide 9
+function animateCounter(id, target, suffix) {
+  let current = 0;
+  const step  = Math.ceil(target / 30);
+  const iv = setInterval(() => {
+    current = Math.min(target, current + step);
+    document.getElementById(id).textContent = current + (suffix || '');
+    if (current >= target) clearInterval(iv);
+  }, 40);
+}
+
+// Disparar contadores cuando slide-9 sea visible
+const io9 = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting) {
+    const dias = Math.floor((new Date() - INICIO) / 86400000);
+    const pct  = Math.min(100, Math.round(dias / 28 * 100));
+    animateCounter('st-dias', dias, '');
+    animateCounter('st-pct', pct, '%');
+    io9.disconnect();
+  }
+}, { threshold: 0.5 });
+io9.observe(document.getElementById('slide-9'));
+
+// Arrancar simulación
+updateSensors();
+updateLote();
+setInterval(updateSensors, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+# =============================================
+# CREDENCIALES Y SECRETOS - NUNCA SUBIR
+# =============================================
+credentials.h
+mqtt_credentials.h
+*firebase-adminsdk*.json
+*.pem
+*.crt
+*.key
+*.p12
+*.pfx
+passwd
+/MQTT_SEGURIDAD/broker/passwd
+
+# =============================================
+# BINARIOS Y EJECUTABLES
+# =============================================
+*.exe
+*.zip
+*.dll
+*.so
+*.dylib
+arduino-cli.zip
+arduino-cli-tool/
+_instaladores/
+
+# =============================================
+# LIBRERIAS ARDUINO (se instalan con arduino-cli)
+# =============================================
+arduino-libs/
+
+# =============================================
+# ARCHIVOS DE COMPILACION ARDUINO
+# =============================================
+build/
+*.bin
+*.elf
+*.hex
+*.map
+
+# =============================================
+# ARCHIVOS DE SISTEMA Y EDITORES
+# =============================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# =============================================
+# CARPETAS DE ERROR / ARTEFACTOS TEMPORALES
+# =============================================
+echo/
+ls/
+exit: /
+
+# =============================================
+# DRIVERS / DATASHEETS DEL FABRICANTE
+# =============================================
+EVT/
+
+# =============================================
+# COPIAS DUPLICADAS
+# =============================================
+MQTT_SEGURIDAD/esp32/
+
+# =============================================
+# DOCUMENTOS ORIGINALES (reemplazados por README.md)
+# =============================================
+Tengo un proyecto llamado FUNGIFARM.docx
+*.docx
+
+# =============================================
+# CLAUDE CODE (configuracion local)
+# =============================================
+.claude/settings.local.json
+
+# =============================================
+# RESULTADOS DE PRUEBAS (datos locales)
+# =============================================
+MQTT_SEGURIDAD/pruebas/resultados_pruebas.txt

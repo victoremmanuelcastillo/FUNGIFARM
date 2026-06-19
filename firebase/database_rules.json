@@ -1,0 +1,38 @@
+{
+  "rules": {
+
+    "fungifarm": {
+
+      "sensores": {
+        ".read":  "auth != null",
+        ".write": "auth != null"
+      },
+
+      "actuadores": {
+        ".read":  "auth != null",
+        ".write": "auth != null"
+      },
+
+      "config": {
+        ".read":  "auth != null",
+        ".write": "auth != null"
+      },
+
+      "sistema": {
+        ".read":  "auth != null",
+        ".write": "auth != null"
+      },
+
+      "alertas": {
+        ".read":  "auth != null",
+        ".write": "auth != null"
+      },
+
+      "historial": {
+        ".read":  "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["ts"]
+      }
+    }
+  }
+}

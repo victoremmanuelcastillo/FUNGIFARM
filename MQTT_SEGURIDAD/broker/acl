@@ -1,0 +1,34 @@
+# ================================================================
+#  FUNGIFARM - Lista de Control de Acceso (ACL)
+#  Formato: user <nombre> / topic <nivel> <topico>
+#  Niveles: read | write | readwrite
+# ================================================================
+
+# --- Usuario ESP32 (dispositivo) ---
+# Puede publicar datos de sensores y leer comandos de actuadores
+user esp32_fungifarm
+topic write fungifarm/sensores/#
+topic write fungifarm/sistema/#
+topic write fungifarm/alertas/#
+topic readwrite fungifarm/actuadores/#
+topic write fungifarm/historial/#
+
+# --- Usuario App Android (cliente de control) ---
+# Puede leer todos los datos y enviar comandos a actuadores
+user app_android
+topic read fungifarm/sensores/#
+topic read fungifarm/sistema/#
+topic read fungifarm/alertas/#
+topic readwrite fungifarm/actuadores/#
+topic read fungifarm/historial/#
+
+# --- Usuario Monitor (solo lectura - dashboard/observacion) ---
+# Solo puede ver datos de sensores, NO puede controlar actuadores
+user monitor_readonly
+topic read fungifarm/sensores/#
+topic read fungifarm/sistema/#
+topic read fungifarm/alertas/#
+# SIN acceso a actuadores ni historial
+
+# --- NOTA: cualquier usuario no listado aqui es rechazado ---
+# aunque tenga usuario/contrasena validos en passwd

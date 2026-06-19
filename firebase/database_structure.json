@@ -1,0 +1,88 @@
+{
+  "fungifarm": {
+
+    "sensores": {
+      "temperatura_c":          22.5,
+      "humedad_relativa_pct":   85.3,
+      "co2_ppm":                1200,
+      "humedad_sustrato_pct":   65,
+      "crecimiento_hongo_cm":   4.2,
+      "nivel_agua_cm":          12.5,
+      "timestamp":              1709350000000
+    },
+
+    "actuadores": {
+      "resistencia_calentadora": {
+        "encendido": false,
+        "modo":      "auto"
+      },
+      "valvula_solenoide": {
+        "encendido": false,
+        "modo":      "auto"
+      },
+      "ventilador_extraccion": {
+        "encendido": true,
+        "modo":      "auto"
+      },
+      "ventilador_circulacion": {
+        "encendido": false,
+        "modo":      "auto"
+      }
+    },
+
+    "config": {
+      "fase_actual":        "fructificacion",
+      "intervalo_lectura_s": 30,
+      "alerta_agua_cm":      5,
+
+      "umbrales": {
+        "incubacion": {
+          "temp_min_c":    24.0,
+          "temp_max_c":    25.0,
+          "humedad_min":   80,
+          "humedad_max":   90,
+          "co2_max_ppm":   5000,
+          "ventilacion":   false
+        },
+        "fructificacion": {
+          "temp_min_c":    16.0,
+          "temp_max_c":    18.0,
+          "humedad_min":   80,
+          "humedad_max":   90,
+          "co2_max_ppm":   1500,
+          "ventilacion":   true
+        }
+      }
+    },
+
+    "sistema": {
+      "online":           true,
+      "wifi_rssi":        -65,
+      "ip_local":         "192.168.1.50",
+      "ultima_conexion":  1709350000000,
+      "version_fw":       "1.0.0"
+    },
+
+    "alertas": {
+      "temperatura_alta":  false,
+      "temperatura_baja":  false,
+      "humedad_baja":      false,
+      "co2_alto":          false,
+      "agua_baja":         false,
+      "sustrato_seco":     false
+    },
+
+    "historial": {
+      "PUSH_KEY_EJEMPLO": {
+        "ts":       1709340000000,
+        "temp":     21.8,
+        "hum":      84.0,
+        "co2":      1350,
+        "sust":     63,
+        "hongo_cm": 3.9,
+        "agua_cm":  13.1
+      }
+    }
+
+  }
+}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FUNGIFARM - Control LED</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a2e;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    h1 { font-size: 1.8rem; margin-bottom: 8px; color: #e0e0e0; }
+    p.sub { color: #888; margin-bottom: 40px; font-size: 0.9rem; }
+
+    .card {
+      background: #16213e;
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      width: 300px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .led-icon {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin: 0 auto 30px;
+      transition: all 0.4s ease;
+      background: #333;
+      box-shadow: none;
+    }
+    .led-icon.on {
+      background: #00d4ff;
+      box-shadow: 0 0 30px #00d4ff, 0 0 60px #00d4ff88;
+    }
+
+    .estado {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 30px;
+      color: #888;
+    }
+    .estado.on { color: #00d4ff; }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #0f3460;
+      color: white;
+    }
+    button:hover { background: #1a5276; transform: scale(1.02); }
+    button.apagar { background: #6c3030; }
+    button.apagar:hover { background: #922b21; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .conexion {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: #555;
+    }
+    .conexion.ok { color: #27ae60; }
+    .conexion.error { color: #e74c3c; }
+  </style>
+</head>
+<body>
+
+  <h1>FUNGIFARM</h1>
+  <p class="sub">Control LED integrado ESP32</p>
+
+  <div class="card">
+    <div class="led-icon" id="ledIcon"></div>
+    <div class="estado" id="estadoTexto">Conectando...</div>
+    <button id="btnLed" disabled onclick="toggleLed()">--</button>
+  </div>
+
+  <div class="conexion" id="conexionStatus">Iniciando Firebase...</div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey:      "AIzaSyDNTyfpEdI-fWuZWL4u7U1Cldx_ks_Dhjg",
+      authDomain:  "fungifarm-a0674.firebaseapp.com",
+      databaseURL: "https://fungifarm-a0674-default-rtdb.firebaseio.com/",
+      projectId:   "fungifarm-a0674"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db   = firebase.database();
+    const auth = firebase.auth();
+
+    const ledRef = db.ref("fungifarm/actuadores/led_integrado");
+
+    const statusEl = document.getElementById("conexionStatus");
+
+    function setStatus(msg, cls) {
+      statusEl.textContent = msg;
+      statusEl.className = "conexion " + cls;
+    }
+
+    // Login con el usuario ESP32
+    auth.signInWithEmailAndPassword("esp32@fungifarm.com", "fungifarm2024")
+      .then(() => {
+        setStatus("Firebase conectado", "ok");
+
+        // Escuchar cambios en tiempo real
+        ledRef.on("value", (snap) => {
+          const data = snap.val();
+          // Si el nodo no existe aún, mostrar estado apagado y habilitar botón
+          actualizarUI(data?.encendido === true);
+        }, (err) => {
+          setStatus("Error escuchando: " + err.message, "error");
+        });
+      })
+      .catch((err) => {
+        setStatus("Error login: " + err.message, "error");
+        // Habilitar botón igual para poder reintentar
+        document.getElementById("btnLed").disabled = false;
+        document.getElementById("btnLed").textContent = "Reintentar";
+      });
+
+    function actualizarUI(encendido) {
+      const icon  = document.getElementById("ledIcon");
+      const texto = document.getElementById("estadoTexto");
+      const btn   = document.getElementById("btnLed");
+
+      if (encendido) {
+        icon.className    = "led-icon on";
+        texto.textContent = "LED ENCENDIDO";
+        texto.className   = "estado on";
+        btn.textContent   = "Apagar LED";
+        btn.className     = "apagar";
+      } else {
+        icon.className    = "led-icon";
+        texto.textContent = "LED APAGADO";
+        texto.className   = "estado";
+        btn.textContent   = "Encender LED";
+        btn.className     = "";
+      }
+      btn.disabled = false;
+    }
+
+    function toggleLed() {
+      const btn = document.getElementById("btnLed");
+      btn.disabled = true;
+      setStatus("Enviando comando...", "");
+
+      ledRef.once("value")
+        .then((snap) => {
+          const actual  = snap.val()?.encendido === true;
+          const nuevo   = !actual;
+          return ledRef.update({ encendido: nuevo, modo: "manual" })
+            .then(() => {
+              setStatus("Comando enviado: " + (nuevo ? "ENCENDER" : "APAGAR"), "ok");
+            });
+        })
+        .catch((err) => {
+          setStatus("Error al escribir: " + err.message, "error");
+          btn.disabled = false;
+        });
+    }
+  </script>
+</body>
+</html>

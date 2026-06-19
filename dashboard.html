@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FUNGIFARM - Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    /* ---- HEADER ---- */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand { font-size: 1.5rem; font-weight: 700; color: #58a6ff; letter-spacing: 2px; }
+    .brand span { color: #3fb950; }
+
+    .badge-seg {
+      display: flex; align-items: center; gap: 8px;
+      background: #161b22; border: 1px solid #30363d;
+      border-radius: 20px; padding: 6px 14px; font-size: 0.75rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #555; }
+    .dot.verde  { background: #3fb950; box-shadow: 0 0 6px #3fb950; }
+    .dot.rojo   { background: #f85149; box-shadow: 0 0 6px #f85149; }
+    .dot.amarillo { background: #d29922; }
+
+    /* ---- GRID ---- */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* ---- CARDS SENSORES ---- */
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 18px 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .card:hover { border-color: #58a6ff44; }
+    .card .label { font-size: 0.7rem; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .card .valor { font-size: 2rem; font-weight: 700; line-height: 1; }
+    .card .unidad { font-size: 0.75rem; color: #8b949e; margin-top: 4px; }
+    .card .barra-wrap { margin-top: 10px; height: 4px; background: #21262d; border-radius: 2px; }
+    .card .barra { height: 4px; border-radius: 2px; transition: width 0.6s ease; }
+    .card .icono {
+      position: absolute; top: 14px; right: 14px;
+      font-size: 1.4rem; opacity: 0.25;
+    }
+
+    .temp-color  { color: #ff7b72; }
+    .hum-color   { color: #58a6ff; }
+    .co2-color   { color: #d2a679; }
+    .sust-color  { color: #3fb950; }
+
+    /* ---- ALERTA ---- */
+    .alerta-banner {
+      display: none;
+      background: #3d1f00; border: 1px solid #d29922;
+      border-radius: 10px; padding: 12px 16px;
+      margin-bottom: 16px; font-size: 0.85rem; color: #d29922;
+    }
+    .alerta-banner.visible { display: block; }
+
+    /* ---- SECCION INFERIOR ---- */
+    .grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 480px) { .grid-bottom { grid-template-columns: 1fr; } }
+
+    /* ---- CARD SEGURIDAD ---- */
+    .sec-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #21262d; }
+    .sec-row:last-child { border-bottom: none; }
+    .sec-key { font-size: 0.78rem; color: #8b949e; }
+    .sec-val { font-size: 0.78rem; font-weight: 600; }
+    .ok   { color: #3fb950; }
+    .fail { color: #f85149; }
+    .info { color: #58a6ff; }
+
+    /* ---- CARD RED ---- */
+    .net-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #21262d; font-size: 0.78rem; }
+    .net-row:last-child { border-bottom: none; }
+    .net-key { color: #8b949e; }
+    .net-val { color: #e6edf3; font-weight: 500; text-align: right; max-width: 60%; word-break: break-all; }
+
+    /* ---- ACTUADORES ---- */
+    .act-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .act-btn {
+      background: #21262d; border: 1px solid #30363d;
+      border-radius: 10px; padding: 12px 8px;
+      text-align: center; cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .act-btn:hover { border-color: #58a6ff66; background: #1c2128; }
+    .act-btn.activo { background: #0d2818; border-color: #3fb950; }
+    .act-btn .act-ico { font-size: 1.4rem; margin-bottom: 4px; }
+    .act-btn .act-label { font-size: 0.7rem; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
+    .act-btn .act-estado { font-size: 0.75rem; font-weight: 600; margin-top: 2px; }
+
+    /* ---- HISTORIAL ---- */
+    .hist-list { max-height: 140px; overflow-y: auto; }
+    .hist-item { font-size: 0.72rem; padding: 5px 0; border-bottom: 1px solid #21262d; display: flex; gap: 8px; }
+    .hist-item:last-child { border-bottom: none; }
+    .hist-ts { color: #484f58; min-width: 55px; }
+    .hist-msg { color: #8b949e; }
+    .hist-msg.alerta { color: #d29922; }
+
+    /* ---- CULTIVO ---- */
+    .cultivo-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .fase-badge {
+      font-size: 0.7rem; font-weight: 700; padding: 3px 10px;
+      border-radius: 20px; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .fase-fructificacion { background: #0d2818; color: #3fb950; border: 1px solid #3fb950; }
+    .fase-incubacion     { background: #1a1a00; color: #d29922; border: 1px solid #d29922; }
+
+    .progreso-wrap { margin: 10px 0; }
+    .progreso-label { display: flex; justify-content: space-between; font-size: 0.7rem; color: #8b949e; margin-bottom: 4px; }
+    .progreso-barra { height: 8px; background: #21262d; border-radius: 4px; overflow: hidden; }
+    .progreso-fill  { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #238636, #3fb950); transition: width 0.8s ease; }
+
+    .aviso-list { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .aviso {
+      font-size: 0.75rem; padding: 8px 12px; border-radius: 8px;
+      display: flex; align-items: flex-start; gap: 8px; line-height: 1.4;
+    }
+    .aviso-ico { flex-shrink: 0; font-size: 1rem; }
+    .aviso.ok      { background: #0d2818; border: 1px solid #238636; color: #3fb950; }
+    .aviso.warn    { background: #2d1f00; border: 1px solid #d29922; color: #d29922; }
+    .aviso.info    { background: #0d1b2a; border: 1px solid #1f6feb; color: #58a6ff; }
+    .aviso.critico { background: #2d0f0f; border: 1px solid #f85149; color: #f85149; }
+
+    .lote-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #21262d; font-size: 0.75rem; }
+    .lote-row:last-child { border-bottom: none; }
+    .lote-key { color: #8b949e; }
+    .lote-val { font-weight: 600; color: #e6edf3; }
+    .lote-val.exito { color: #3fb950; }
+    .lote-val.proceso { color: #58a6ff; }
+
+    /* ---- FOOTER ---- */
+    footer { text-align: center; font-size: 0.7rem; color: #484f58; margin-top: 8px; }
+
+    /* ---- ACTUALIZACIÓN ---- */
+    .ultima-act { font-size: 0.68rem; color: #484f58; margin-top: 6px; }
+
+    /* Spinner offline */
+    .offline-msg {
+      display: none; text-align: center; padding: 40px;
+      color: #8b949e; font-size: 0.9rem;
+    }
+    .offline-msg.visible { display: block; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">FUNGI<span>FARM</span></div>
+    <div class="badge-seg">
+      <div class="dot" id="dotMqtt"></div>
+      <span id="txtMqtt">Conectando...</span>
+    </div>
+    <div class="badge-seg">
+      <div class="dot" id="dotFb"></div>
+      <span id="txtFb">Firebase...</span>
+    </div>
+  </header>
+
+  <!-- Banner alerta -->
+  <div class="alerta-banner" id="alertaBanner">⚠ <span id="alertaMsg"></span></div>
+
+  <!-- Sensores -->
+  <div class="grid">
+
+    <div class="card">
+      <div class="icono">🌡</div>
+      <div class="label">Temperatura</div>
+      <div class="valor temp-color" id="valTemp">--</div>
+      <div class="unidad">°C</div>
+      <div class="barra-wrap"><div class="barra" id="barraTemp" style="width:0%;background:#ff7b72"></div></div>
+      <div class="ultima-act" id="tsTemp"></div>
+    </div>
+
+    <div class="card">
+      <div class="icono">💧</div>
+      <div class="label">Humedad Aire</div>
+      <div class="valor hum-color" id="valHum">--</div>
+      <div class="unidad">%</div>
+      <div class="barra-wrap"><div class="barra" id="barraHum" style="width:0%;background:#58a6ff"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="icono">🌫</div>
+      <div class="label">CO₂</div>
+      <div class="valor co2-color" id="valCO2">--</div>
+      <div class="unidad">ppm</div>
+      <div class="barra-wrap"><div class="barra" id="barraCO2" style="width:0%;background:#d2a679"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="icono">🍄</div>
+      <div class="label">Humedad Sustrato</div>
+      <div class="valor sust-color" id="valSust">--</div>
+      <div class="unidad">%</div>
+      <div class="barra-wrap"><div class="barra" id="barraSust" style="width:0%;background:#3fb950"></div></div>
+    </div>
+
+  </div>
+
+  <!-- Seguridad + Red -->
+  <div class="grid-bottom">
+
+    <div class="card">
+      <div class="label">Seguridad MQTT</div>
+      <div style="margin-top:10px">
+        <div class="sec-row"><span class="sec-key">Protocolo</span>     <span class="sec-val info">MQTTS / TLS 1.3</span></div>
+        <div class="sec-row"><span class="sec-key">Puerto</span>         <span class="sec-val info">8883</span></div>
+        <div class="sec-row"><span class="sec-key">Cifrado</span>        <span class="sec-val ok">AES-256-GCM</span></div>
+        <div class="sec-row"><span class="sec-key">Autenticacion</span>  <span class="sec-val" id="secAuth">--</span></div>
+        <div class="sec-row"><span class="sec-key">TLS Activo</span>     <span class="sec-val" id="secTls">--</span></div>
+        <div class="sec-row"><span class="sec-key">Paquetes OK</span>    <span class="sec-val info" id="secPkts">--</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Red ESP32</div>
+      <div style="margin-top:10px">
+        <div class="net-row"><span class="net-key">WiFi SSID</span>   <span class="net-val">Samsum</span></div>
+        <div class="net-row"><span class="net-key">IP ESP32</span>     <span class="net-val" id="netIp">--</span></div>
+        <div class="net-row"><span class="net-key">RSSI</span>         <span class="net-val" id="netRssi">--</span></div>
+        <div class="net-row"><span class="net-key">Broker</span>       <span class="net-val">10.206.127.36</span></div>
+        <div class="net-row"><span class="net-key">Firmware</span>     <span class="net-val" id="netVer">--</span></div>
+        <div class="net-row"><span class="net-key">Ultima sync</span>  <span class="net-val" id="netSync">--</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Actuadores + Historial -->
+  <div class="grid-bottom">
+
+    <div class="card">
+      <div class="label">Actuadores</div>
+      <div class="act-grid" style="margin-top:10px" id="actGrid">
+        <div class="act-btn" id="actValvula" onclick="toggleActuador('valvula')">
+          <div class="act-ico">🚿</div>
+          <div class="act-label">Válvula</div>
+          <div class="act-estado" id="stValvula">--</div>
+        </div>
+        <div class="act-btn" id="actVentG" onclick="toggleActuador('ventilador_grande')">
+          <div class="act-ico">🌀</div>
+          <div class="act-label">Vent. Grande</div>
+          <div class="act-estado" id="stVentG">--</div>
+        </div>
+        <div class="act-btn" id="actVentP" onclick="toggleActuador('ventilador_peq')">
+          <div class="act-ico">💨</div>
+          <div class="act-label">Vent. Pequeño</div>
+          <div class="act-estado" id="stVentP">--</div>
+        </div>
+        <div class="act-btn" id="actResist" onclick="toggleActuador('resistencia')">
+          <div class="act-ico">🔥</div>
+          <div class="act-label">Resistencia</div>
+          <div class="act-estado" id="stResist">--</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Historial de eventos</div>
+      <div class="hist-list" id="histList" style="margin-top:10px">
+        <div class="hist-item"><span class="hist-ts">--:--:--</span><span class="hist-msg">Esperando datos...</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Seguimiento del cultivo -->
+  <div class="grid-bottom">
+
+    <!-- Estado del hongo actual -->
+    <div class="card">
+      <div class="cultivo-header">
+        <div class="label">Lote Actual — Seta Rey #2</div>
+        <div class="fase-badge fase-fructificacion" id="faseBadge">Fructificación</div>
+      </div>
+
+      <div class="progreso-wrap">
+        <div class="progreso-label">
+          <span>Semana 1</span>
+          <span id="progresoTxt">Semana 2 de ~4</span>
+          <span>Cosecha</span>
+        </div>
+        <div class="progreso-barra">
+          <div class="progreso-fill" id="progresoFill" style="width:50%"></div>
+        </div>
+      </div>
+
+      <div class="aviso-list" id="avisosList">
+        <!-- Se genera dinámicamente -->
+      </div>
+    </div>
+
+    <!-- Registro de lotes -->
+    <div class="card">
+      <div class="label">Registro de Lotes</div>
+      <div style="margin-top:10px">
+        <div class="lote-row">
+          <span class="lote-key">Lote #1 · Seta Rey</span>
+          <span class="lote-val exito">✓ Exitoso</span>
+        </div>
+        <div class="lote-row">
+          <span class="lote-key">Inicio</span>
+          <span class="lote-val">19 mayo 2026</span>
+        </div>
+        <div class="lote-row">
+          <span class="lote-key">Cosecha</span>
+          <span class="lote-val">~16 jun 2026</span>
+        </div>
+        <div class="lote-row">
+          <span class="lote-key">Duración</span>
+          <span class="lote-val">28 días</span>
+        </div>
+        <div style="margin-top:14px">
+          <div class="lote-row">
+            <span class="lote-key">Lote #2 · Seta Rey</span>
+            <span class="lote-val proceso">⟳ En curso</span>
+          </div>
+          <div class="lote-row">
+            <span class="lote-key">Inicio</span>
+            <span class="lote-val">26 mayo 2026</span>
+          </div>
+          <div class="lote-row">
+            <span class="lote-key">Cosecha estimada</span>
+            <span class="lote-val">~23 jun 2026</span>
+          </div>
+          <div class="lote-row">
+            <span class="lote-key">Días transcurridos</span>
+            <span class="lote-val" id="diasTranscurridos">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>FUNGIFARM v2.0 · Datos via Firebase RTDB · MQTT cifrado TLS 1.3</footer>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // ---- Firebase config (misma que led_control.html) ----
+    firebase.initializeApp({
+      apiKey:      "AIzaSyDNTyfpEdI-fWuZWL4u7U1Cldx_ks_Dhjg",
+      authDomain:  "fungifarm-a0674.firebaseapp.com",
+      databaseURL: "https://fungifarm-a0674-default-rtdb.firebaseio.com/",
+      projectId:   "fungifarm-a0674"
+    });
+    const db   = firebase.database();
+    const auth = firebase.auth();
+
+    // ---- Estado local de actuadores ----
+    const actState = { valvula: false, ventilador_grande: false, ventilador_peq: false, resistencia: false };
+    const actIds   = { valvula: ['actValvula','stValvula'], ventilador_grande: ['actVentG','stVentG'],
+                       ventilador_peq: ['actVentP','stVentP'], resistencia: ['actResist','stResist'] };
+
+    // ---- Historial ----
+    const histItems = [];
+    function addHist(msg, esAlerta) {
+      const ts = new Date().toLocaleTimeString('es', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      histItems.unshift({ ts, msg, esAlerta });
+      if (histItems.length > 20) histItems.pop();
+      renderHist();
+    }
+    function renderHist() {
+      const el = document.getElementById('histList');
+      el.innerHTML = histItems.map(h =>
+        `<div class="hist-item">
+           <span class="hist-ts">${h.ts}</span>
+           <span class="hist-msg${h.esAlerta?' alerta':''}">${h.msg}</span>
+         </div>`
+      ).join('');
+    }
+
+    // ---- Helpers UI ----
+    function setDot(id, color) {
+      const d = document.getElementById(id);
+      d.className = 'dot ' + color;
+    }
+    function setBarraPct(id, pct) {
+      document.getElementById(id).style.width = Math.min(100, Math.max(0, pct)) + '%';
+    }
+    function setText(id, txt) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    }
+    function setClass(id, cls) {
+      const el = document.getElementById(id);
+      if (el) { el.className = el.className.replace(/\b(ok|fail|info)\b/g,'').trim(); el.classList.add(cls); }
+    }
+
+    // ---- Login ----
+    auth.signInWithEmailAndPassword("esp32@fungifarm.com", "fungifarm2024")
+      .then(() => {
+        setDot('dotFb', 'verde');
+        setText('txtFb', 'Firebase OK');
+        iniciarListeners();
+      })
+      .catch(err => {
+        setDot('dotFb', 'rojo');
+        setText('txtFb', 'FB Error');
+        console.error(err);
+      });
+
+    // ---- Listeners Firebase ----
+    function iniciarListeners() {
+
+      // Sensores
+      db.ref('fungifarm/sensores').on('value', snap => {
+        const d = snap.val();
+        if (!d) return;
+
+        setText('valTemp', d.temperatura_c !== undefined ? d.temperatura_c.toFixed(1) : '--');
+        setText('valHum',  d.humedad_relativa_pct !== undefined ? d.humedad_relativa_pct.toFixed(1) : '--');
+        setText('valCO2',  d.co2_ppm ?? '--');
+        setText('valSust', d.humedad_sustrato_pct ?? '--');
+
+        setBarraPct('barraTemp', ((d.temperatura_c - 10) / 30) * 100);
+        setBarraPct('barraHum',  d.humedad_relativa_pct);
+        setBarraPct('barraCO2',  (d.co2_ppm / 5000) * 100);
+        setBarraPct('barraSust', d.humedad_sustrato_pct);
+
+        if (d.ultima_actualizacion) setText('tsTemp', 'sync: ' + d.ultima_actualizacion.slice(11));
+
+        setDot('dotMqtt', 'verde');
+        setText('txtMqtt', 'MQTT OK');
+
+        // Alertas automaticas por valor
+        if (d.co2_ppm > 4500) mostrarAlerta('CO₂ alto: ' + d.co2_ppm + ' ppm — ventilación recomendada');
+        else if (d.humedad_relativa_pct < 70) mostrarAlerta('Humedad baja: ' + d.humedad_relativa_pct.toFixed(0) + '% — activar aspersor');
+        else ocultarAlerta();
+
+        addHist('Sensores actualizados (CO₂:' + d.co2_ppm + ' ppm, Temp:' + (d.temperatura_c||0).toFixed(1) + '°C)', false);
+      });
+
+      // Sistema
+      db.ref('fungifarm/sistema').on('value', snap => {
+        const d = snap.val();
+        if (!d) return;
+
+        setText('secAuth',  d.auth_ok  ? 'OK ✓' : 'FALLO ✗');
+        setClass('secAuth', d.auth_ok  ? 'ok' : 'fail');
+        setText('secTls',   d.tls_activo ? 'Activo ✓' : 'OFF ✗');
+        setClass('secTls',  d.tls_activo ? 'ok' : 'fail');
+        setText('secPkts',  d.pkts_enviados ?? '--');
+
+        setText('netIp',   d.ip ?? '--');
+        setText('netRssi', d.rssi ? d.rssi + ' dBm' : '--');
+        setText('netVer',  d.version ? 'v' + d.version : '--');
+        setText('netSync', d.ultima_actualizacion ? d.ultima_actualizacion.slice(11) : '--');
+
+        if (d.online) { setDot('dotMqtt', 'verde'); setText('txtMqtt', 'ESP32 Online'); }
+      });
+
+      // Actuadores — escuchar estado real
+      db.ref('fungifarm/actuadores').on('value', snap => {
+        const d = snap.val();
+        if (!d) return;
+        Object.keys(actIds).forEach(nombre => {
+          const enc = d[nombre]?.encendido === true;
+          actState[nombre] = enc;
+          const [btnId, stId] = actIds[nombre];
+          const btn = document.getElementById(btnId);
+          if (btn) btn.className = 'act-btn' + (enc ? ' activo' : '');
+          setText(stId, enc ? 'ON' : 'OFF');
+        });
+      });
+
+      // Alertas del ESP32
+      db.ref('fungifarm/alertas').on('value', snap => {
+        const d = snap.val();
+        if (!d || !d.mensaje) return;
+        mostrarAlerta(d.mensaje);
+        addHist('⚠ ' + d.mensaje, true);
+      });
+    }
+
+    // ---- Controlar actuador ----
+    function toggleActuador(nombre) {
+      const nuevo = !actState[nombre];
+      db.ref('fungifarm/actuadores/' + nombre).update({
+        encendido: nuevo,
+        modo: 'manual',
+        origen: 'dashboard_web'
+      }).then(() => {
+        addHist('Actuador "' + nombre + '" -> ' + (nuevo ? 'ON' : 'OFF'), false);
+      }).catch(err => console.error(err));
+    }
+
+    // ---- Alertas banner ----
+    function mostrarAlerta(msg) {
+      document.getElementById('alertaBanner').classList.add('visible');
+      setText('alertaMsg', msg);
+    }
+    function ocultarAlerta() {
+      document.getElementById('alertaBanner').classList.remove('visible');
+    }
+
+    // ---- Timeout: si no llegan datos en 2 min marcar offline ----
+    let offlineTimer = null;
+    function resetOfflineTimer() {
+      clearTimeout(offlineTimer);
+      offlineTimer = setTimeout(() => {
+        setDot('dotMqtt', 'rojo');
+        setText('txtMqtt', 'ESP32 sin datos');
+        addHist('Sin datos del ESP32 (timeout 2 min)', true);
+      }, 120000);
+    }
+    db.ref('fungifarm/sensores').on('value', () => resetOfflineTimer());
+
+    // ================================================================
+    //  DATOS SIMULADOS — emula el ESP32 enviando a Firebase cada 5 s
+    //  Basado en clima real de Guadalupe Victoria, Dgo, Mexico (junio 2026)
+    //  Exterior: 19-33°C, humedad ~42-77%
+    //  Interior camara de cultivo: mas frio y humedo que exterior
+    //  CO2 interior con hongos en fructificacion: 800-1800 ppm
+    //  Desactiva esto cuando el ESP32 real este conectado
+    // ================================================================
+
+    // Hora actual para simular ciclo dia/noche
+    // Exterior GV actualmente: 20-23°C
+    // Interior camara: 1-3°C mas fresco por humedad y sombra
+    function tempPorHora() {
+      const h = new Date().getHours();
+      // Noche (22-6h): 18-20°C interior | Dia (6-20h): 20-22°C interior
+      if (h >= 22 || h < 6)  return 18.0 + Math.random() * 2.0;
+      return 20.0 + Math.random() * 2.0;
+    }
+
+    let simTemp    = tempPorHora();
+    let simHum     = 83.0;   // Camara controlada, objetivo 80-90%
+    let simCO2     = 1100;   // Fructificacion: CO2 moderado
+    let simSust    = 72;     // Sustrato bien hidratado
+    let simPkts    = 0;
+    let simActuadores = { valvula: false, ventilador_grande: false, ventilador_peq: true, resistencia: false };
+
+    function simVariar(val, min, max, paso) {
+      val += (Math.random() - 0.5) * paso;
+      return Math.min(max, Math.max(min, parseFloat(val.toFixed(1))));
+    }
+
+    function simularDatos() {
+      // Variar sensores basado en condiciones reales de Guadalupe Victoria, Dgo
+      // Temperatura interior camara: 16-22°C (objetivo fructificacion 16-18°C)
+      // Humedad interior: 78-92% (objetivo 80-90%)
+      // CO2: sube si no ventila (hongos respiran), baja al ventilar
+      // Sustrato: baja lentamente, sube cuando valvula abre
+      simTemp  = simVariar(simTemp,  18.0, 23.0, 0.3);
+      simHum   = simVariar(simHum,   78.0, 92.0, 1.2);
+      simCO2   = Math.round(simVariar(simCO2,  700, 2200, 60));
+      simSust  = Math.round(simVariar(simSust,  45,   90,  2));
+      simPkts++;
+
+      const ahora = new Date().toISOString();
+
+      // Lógica de control automático igual que el ESP32
+      simActuadores.resistencia      = simTemp  < 16.0;
+      simActuadores.valvula          = simHum   < 80.0;
+      simActuadores.ventilador_grande = simCO2  > 1500;
+      simActuadores.ventilador_peq   = simActuadores.ventilador_grande;
+
+      // Escribir sensores en Firebase
+      db.ref('fungifarm/sensores').set({
+        temperatura_c:        simTemp,
+        humedad_relativa_pct: simHum,
+        co2_ppm:              simCO2,
+        humedad_sustrato_pct: simSust,
+        ultima_actualizacion: ahora
+      });
+
+      // Escribir sistema en Firebase
+      db.ref('fungifarm/sistema').set({
+        online:               true,
+        ip:                   '192.168.1.42',
+        rssi:                 -58,
+        version:              '2.0-SIM',
+        tls_activo:           true,
+        auth_ok:              true,
+        pkts_enviados:        simPkts,
+        ultima_actualizacion: ahora
+      });
+
+      // Escribir actuadores en Firebase
+      db.ref('fungifarm/actuadores').set({
+        valvula:            { encendido: simActuadores.valvula,            modo: 'auto' },
+        ventilador_grande:  { encendido: simActuadores.ventilador_grande,  modo: 'auto' },
+        ventilador_peq:     { encendido: simActuadores.ventilador_peq,     modo: 'auto' },
+        resistencia:        { encendido: simActuadores.resistencia,        modo: 'auto' }
+      });
+
+      // Alertas
+      if (simCO2 > 4500) {
+        db.ref('fungifarm/alertas').set({ mensaje: 'CO₂ alto: ' + simCO2 + ' ppm — ventilación recomendada' });
+      } else if (simHum < 70) {
+        db.ref('fungifarm/alertas').set({ mensaje: 'Humedad baja: ' + simHum.toFixed(0) + '% — activar aspersor' });
+      } else {
+        db.ref('fungifarm/alertas').set({ mensaje: null });
+      }
+    }
+
+    // Simulacion desactivada — datos reales del ESP32 via MQTT -> Firebase
+    // setTimeout(() => {
+    //   simularDatos();
+    //   setInterval(simularDatos, 5000);
+    // }, 1000);
+
+    // ================================================================
+    //  SEGUIMIENTO DEL CULTIVO — avisos hipoteticos basados en datos
+    //  Lote #2 inicio: 26 mayo 2026 | Duracion estimada: 28 dias
+    // ================================================================
+    const INICIO_LOTE2 = new Date('2026-05-26');
+    const DURACION_DIAS = 28;
+
+    function actualizarCultivo() {
+      const hoy     = new Date();
+      const dias    = Math.floor((hoy - INICIO_LOTE2) / (1000 * 60 * 60 * 24));
+      const semana  = Math.floor(dias / 7) + 1;
+      const pct     = Math.min(100, Math.round((dias / DURACION_DIAS) * 100));
+
+      // Progreso visual
+      document.getElementById('progresoFill').style.width = pct + '%';
+      document.getElementById('progresoTxt').textContent  = 'Semana ' + semana + ' de ~4  (' + dias + ' días)';
+      document.getElementById('diasTranscurridos').textContent = dias + ' días';
+
+      // Generar avisos según semana y datos de sensores
+      const avisos = [];
+      const temp = simTemp, hum = simHum, co2 = simCO2, sust = simSust;
+
+      // --- Avisos por etapa del ciclo ---
+      if (semana === 1) {
+        avisos.push({ tipo: 'info', ico: '🌱', msg: 'Semana 1 — Colonización inicial del sustrato. El micelio debe cubrir al menos 30% del aserrín.' });
+      } else if (semana === 2) {
+        avisos.push({ tipo: 'info', ico: '🍄', msg: 'Semana 2 — Aparición de primordios esperada. Revisa si hay pequeños brotes blancos en el sustrato.' });
+        avisos.push({ tipo: 'ok',   ico: '✓',  msg: 'Mantén CO₂ por debajo de 1500 ppm para estimular el crecimiento de los cuerpos fructíferos.' });
+      } else if (semana === 3) {
+        avisos.push({ tipo: 'ok',   ico: '📈', msg: 'Semana 3 — Crecimiento activo. Los hongos deben aumentar 1-2 cm por día en condiciones óptimas.' });
+      } else if (semana >= 4) {
+        avisos.push({ tipo: 'warn', ico: '✂',  msg: 'Semana 4 — Cosecha próxima. Cosechar antes de que los bordes del sombrero se ondeen hacia arriba.' });
+      }
+
+      // --- Avisos por temperatura ---
+      // Con calor exterior 20-23°C, interior camara estara en rango alto
+      if (temp < 16.0) {
+        avisos.push({ tipo: 'critico', ico: '🌡', msg: 'Temperatura baja (' + temp.toFixed(1) + '°C). Resistencia activa — crecimiento se detiene bajo 14°C.' });
+      } else if (temp >= 16.0 && temp <= 18.0) {
+        avisos.push({ tipo: 'ok', ico: '🌡', msg: 'Temperatura perfecta (' + temp.toFixed(1) + '°C) para fructificación de Seta Rey.' });
+      } else if (temp > 18.0 && temp <= 21.0) {
+        avisos.push({ tipo: 'warn', ico: '🌡', msg: 'Temperatura ligeramente alta (' + temp.toFixed(1) + '°C). Pleurotus eryngii prefiere 16-18°C — el calor exterior de 20-23°C está afectando la cámara. Considera ventilar en las noches.' });
+      } else {
+        avisos.push({ tipo: 'critico', ico: '🌡', msg: 'Temperatura crítica (' + temp.toFixed(1) + '°C). Riesgo alto de contaminación bacteriana y aborto de primordios — ventila urgente.' });
+      }
+
+      // --- Avisos por humedad ---
+      if (hum < 80.0) {
+        avisos.push({ tipo: 'warn', ico: '💧', msg: 'Humedad baja (' + hum.toFixed(0) + '%). El aspersor debería activarse — los primordios se secan con menos de 75%.' });
+      } else if (hum > 92.0) {
+        avisos.push({ tipo: 'warn', ico: '💧', msg: 'Humedad muy alta (' + hum.toFixed(0) + '%). Riesgo de moho verde (Trichoderma) — ventila brevemente.' });
+      } else {
+        avisos.push({ tipo: 'ok', ico: '💧', msg: 'Humedad en rango óptimo (' + hum.toFixed(0) + '%) para desarrollo de esporóforos.' });
+      }
+
+      // --- Avisos por CO2 ---
+      if (co2 > 1500) {
+        avisos.push({ tipo: 'warn', ico: '🌫', msg: 'CO₂ elevado (' + co2 + ' ppm). El ventilador de extracción debe estar activo — exceso prolonga tallos y reduce sombreros.' });
+      } else {
+        avisos.push({ tipo: 'ok', ico: '🌫', msg: 'CO₂ bajo control (' + co2 + ' ppm). Buena ventilación favorece sombreros anchos y carnosos.' });
+      }
+
+      // --- Avisos por sustrato ---
+      if (sust < 50) {
+        avisos.push({ tipo: 'critico', ico: '🪵', msg: 'Sustrato seco (' + sust + '%). El aserrín necesita humedad — riesgo de que el micelio se deshidrate.' });
+      } else if (sust > 85) {
+        avisos.push({ tipo: 'warn', ico: '🪵', msg: 'Sustrato muy húmedo (' + sust + '%). Exceso de agua puede causar anaerobiosis y contaminación bacteriana.' });
+      } else {
+        avisos.push({ tipo: 'ok', ico: '🪵', msg: 'Humedad de sustrato correcta (' + sust + '%) — micelio activo.' });
+      }
+
+      // Renderizar avisos
+      const lista = document.getElementById('avisosList');
+      lista.innerHTML = avisos.map(a =>
+        `<div class="aviso ${a.tipo}"><span class="aviso-ico">${a.ico}</span><span>${a.msg}</span></div>`
+      ).join('');
+    }
+
+    // Actualizar cultivo cada vez que cambien los datos simulados
+    setInterval(actualizarCultivo, 5000);
+    setTimeout(actualizarCultivo, 1500);
+  </script>
+</body>
+</html>
